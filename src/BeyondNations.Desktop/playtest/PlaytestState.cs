@@ -41,7 +41,7 @@ namespace beyondnations.desktop.playtest {
         public const int NearestPerKind = 3;
 
         /** The kinds "nearest" reports, in the order they are written. */
-        public static readonly string[] NearestKinds = { "tree", "rock", "pawn", "chicken", "settlement", "stall" };
+        public static readonly string[] NearestKinds = { "tree", "rock", "pawn", "chicken", "animal", "settlement", "stall" };
 
         public long WallTimeMs;
         public string Screen;
@@ -202,6 +202,7 @@ namespace beyondnations.desktop.playtest {
                 case EntityType.ROCK: return "rock";
                 case EntityType.PAWN: return "pawn";
                 case EntityType.CHICKEN: return "chicken";
+                case EntityType.ANIMAL: return "animal";
                 case EntityType.SETTLEMENT: return "settlement";
                 default: return null;
             }

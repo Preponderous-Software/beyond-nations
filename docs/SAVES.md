@@ -70,7 +70,7 @@ A save is UTF-8 text (in practice ASCII) in two parts:
   and `seed` must agree with the header's.
 
 `tests/BeyondNations.Core.Tests/save/fixtures/v1-seed42-tick2400.bnsave`,
-`v2-seed42-tick2400.bnsave`, `v3-seed42-tick2400.bnsave`, `v4-seed42-tick2400.bnsave`, `v5-seed42-tick2400.bnsave`, `v6-seed42-tick2400.bnsave`, `v7-seed42-tick2400.bnsave` and `v8-seed42-tick2400.bnsave` are real version 1 to 8 saves; open one to see every section. `.gitattributes` marks
+`v2-seed42-tick2400.bnsave`, `v3-seed42-tick2400.bnsave`, `v4-seed42-tick2400.bnsave`, `v5-seed42-tick2400.bnsave`, `v6-seed42-tick2400.bnsave`, `v7-seed42-tick2400.bnsave`, `v8-seed42-tick2400.bnsave` and `v9-seed42-tick2400.bnsave` are real version 1 to 9 saves; open one to see every section. `.gitattributes` marks
 `*.bnsave` as binary, since a line-ending conversion would break the checksum.
 
 ### What the body holds
@@ -168,7 +168,7 @@ Reading (`SaveGame.decode`, `SaveSlots.load`):
 
 ## Versioning and migration
 
-`SaveGame.CurrentFormatVersion` is the format this build writes; it is 8.
+`SaveGame.CurrentFormatVersion` is the format this build writes; it is 9.
 
 | Version | Change | Migration from the one before |
 | --- | --- | --- |
@@ -180,6 +180,7 @@ Reading (`SaveGame.decode`, `SaveSlots.load`):
 | 6 | the player's envoys (diplomacy takes game time, #424): `envoys` in the `realm` section | add `envoys` empty: every envoy is home, so the player can deal with any nation at once, as before |
 | 7 | who holds a settlement (#176): `ownerId` and `ownerName` on every settlement | add both as null on every settlement: each is held by its nation's leader, as every settlement was before |
 | 8 | building upgrades: `level` on every building of every settlement | add `level` 0 to every building: each stands as built, as every building did before |
+| 9 | dogs and cats ([PETS.md](./PETS.md)): `ANIMAL` entities, wild or the player's companions | nothing in the body changes (an old world has no animals); on load, a world with none is given the wild ones its chunks would have had (`WildAnimals.populateIfNone`) |
 
 - **Any change to what a save holds bumps the version**, including adding a
   section. A new section in an old save would otherwise be silently dropped by

@@ -52,6 +52,21 @@ The one-file client behind the `startup` usage report; see "Usage reporting"
 in the README. Copied rather than referenced as a package, the way its
 upstream intends, so it adds no NuGet dependency.
 
+### pet-core (C#)
+
+| | |
+| --- | --- |
+| Files | `src/BeyondNations.Core/vendor/pet-core/*.cs` |
+| Upstream | <https://github.com/Preponderous-Software/pet-core>, 0.1.0 (`clients/csharp/PetCore`; tag, commit and path in `PIN`) |
+| Licence | MIT (`vendor/pet-core/LICENSE`, kept beside the sources) |
+
+The shared pet rules behind dogs and cats ([PETS.md](./PETS.md)): befriending
+by feeding, mood and treats, the follow controller and the modes. The sources
+are compiled into Core as internal types, so the game takes no package and
+nothing outside Core sees them. `SHA256SUMS` lists every vendored file and CI
+checks it, so an edit to the copy fails the build: change pet-core upstream
+and re-vendor with `vendor/pet-core/update.sh <tag>` instead.
+
 ## Packages
 
 Restored from nuget.org at build time; none is vendored into this repository.

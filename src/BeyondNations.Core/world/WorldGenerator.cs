@@ -126,6 +126,8 @@ namespace beyondnations {
             spawnRockEntities(chunk);
             spawnPawns(chunk);
             spawnChickens(chunk);
+            // dogs and cats come from a hash of the chunk, not the world's stream (WildAnimals)
+            WildAnimals.spawnIn(chunk, random.getSeed(), entityRepository);
         }
 
         private void spawnTreeEntities(Chunk chunk) {

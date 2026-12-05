@@ -77,10 +77,11 @@ namespace beyondnations.desktop.ui.screens {
             rows.Add(new Row(move, keys(KeyBindings.ToggleAutoWalk), "Auto-walk on / off"));
 
             const string act = "Doing things";
-            rows.Add(new Row(act, keys(KeyBindings.Interact), "Gather, talk, pick up, enter or leave"));
+            rows.Add(new Row(act, keys(KeyBindings.Interact), "Gather, talk, pick up, enter or leave; feed or pat a dog or cat"));
             rows.Add(new Row(act, keys(KeyBindings.GiftToPawn), "Give a gift to the pawn within reach"));
             rows.Add(new Row(act, keys(KeyBindings.InviteToNation), "Invite the pawn within reach to your nation"));
             rows.Add(new Row(act, keys(KeyBindings.PlantSapling), "Plant a sapling"));
+            rows.Add(new Row(act, keys(KeyBindings.PetMode), "Tell your companion to follow, stay or wander"));
             rows.Add(new Row(act, keys(KeyBindings.ToggleInventory), "Inventory"));
             rows.Add(new Row(act, keys(KeyBindings.ToggleCrafting), "Crafting: tools, cooked meat, planks, bricks"));
             rows.Add(new Row(act, keys(KeyBindings.ToggleJournal), "Journal: goals, chronicle, era, inventory, nation"));

@@ -394,6 +394,18 @@ namespace beyondnations {
                             Chicken chicken = (Chicken)entity;
                             chicken.wander(fixedDeltaTime);
                         }
+                        else if (entity.getType() == EntityType.ANIMAL) {
+                            // a dog or a cat: wild ones roam and keep their distance,
+                            // companions follow, stay or wander (docs/PETS.md)
+                            Animal animal = (Animal)entity;
+                            if (animal.isCompanion()) {
+                                animal.advanceMood(timeOfDay.getDay());
+                                animal.accompany(fixedDeltaTime, player, timeOfDay.isNight());
+                            }
+                            else {
+                                animal.roam(fixedDeltaTime, player);
+                            }
+                        }
                         else if (entity.getType() == EntityType.SETTLEMENT) {
                             Settlement settlement = (Settlement)entity;
 
@@ -556,6 +568,9 @@ namespace beyondnations {
                 }
                 else if (entity.getType() == EntityType.CHICKEN) {
                     MovementIntegrator.step(entity, fixedDeltaTime, ChickenGroundHeight);
+                }
+                else if (entity.getType() == EntityType.ANIMAL) {
+                    MovementIntegrator.step(entity, fixedDeltaTime, Animal.GroundHeight);
                 }
             }
         }
@@ -901,6 +916,9 @@ namespace beyondnations {
             // a save from before 0.6.0 may hold a merchant whose stall is in a
             // foreign market; put that right rather than carry it forward
             StallOwnership.reconcile(entityRepository, nationRepository);
+            // a save from before dogs and cats (format 8 and older) gets the
+            // wild ones its chunks would have had (WildAnimals)
+            WildAnimals.populateIfNone(environment, random.getSeed(), entityRepository);
             // the era's limits on the player's nation are derived, not saved
             eraTracker.applyRules(this);
             // nor are the strangers left, which the members hint reads
@@ -935,6 +953,8 @@ namespace beyondnations {
                     return new Chicken(origin, scratch);
                 case EntityType.CARAVAN:
                     return new Caravan(origin, null, null, null, 0);
+                case EntityType.ANIMAL:
+                    return new Animal(origin, Animal.Dog, 0);
                 default:
                     throw new SaveFormatException("an entity of unknown type " + type);
             }

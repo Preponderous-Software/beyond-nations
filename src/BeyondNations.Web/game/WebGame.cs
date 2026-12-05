@@ -152,6 +152,9 @@ namespace beyondnations.web {
             if (options.StageOutpost) {
                 OutpostShowcase.stage(simulation);
             }
+            if (options.StagePets) {
+                PetsShowcase.stage(simulation);
+            }
             if (options.StageTrader) {
                 TraderShowcase.stage(simulation);
             }

@@ -39,6 +39,9 @@ namespace beyondnations {
     *           nation's leader, as every settlement was before
     *   7 -> 8  building upgrades (BuildingUpgrades): every building's
     *           "level", 0 -- as built, as every building was before
+    *   8 -> 9  dogs and cats (Animal, docs/PETS.md): a new kind of entity,
+    *           so nothing in an old body changes; the loaded world is given
+    *           its wild animals by WildAnimals.populateIfNone
     */
     public static class SaveMigrations {
         /** steps[i] migrates a body of version i + 1 to version i + 2. */
@@ -50,7 +53,18 @@ namespace beyondnations {
             addEnvoys,
             addSettlementOwners,
             addBuildingLevels,
+            addAnimals,
         };
+
+        /**
+        * 8 -> 9: a world from before dogs and cats has none, which format 9
+        * reads as it is. Only the version changes; the wild ones are placed
+        * on load (WildAnimals.populateIfNone), and no one has a companion yet.
+        */
+        private static JsonObject addAnimals(JsonObject body) {
+            body["formatVersion"] = 9;
+            return body;
+        }
 
         /** 7 -> 8: a world from before building upgrades has every building as built, at level 0. */
         private static JsonObject addBuildingLevels(JsonObject body) {

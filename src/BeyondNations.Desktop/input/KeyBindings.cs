@@ -33,6 +33,8 @@ namespace beyondnations.desktop.input {
         public static readonly Key LeaveNation = Key.L;
         public static readonly Key FoundSettlement = Key.F;
         public static readonly Key PlantSapling = Key.P;
+        /** Tells the nearest companion (a befriended dog or cat) to follow, stay or wander (docs/PETS.md). */
+        public static readonly Key PetMode = Key.Q;
         public static readonly Key TeleportToHomeSettlement = Key.H;
         public static readonly Key BuildStall = Key.B;
         public static readonly Key BuildBuilding = Key.K;

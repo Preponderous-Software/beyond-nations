@@ -76,6 +76,14 @@ jobs:
           fi
           echo "No UnityEngine reference in BeyondNations.Core."
 
+      # pet-core is vendored, not edited here (docs/THIRD-PARTY.md): the copy
+      # must match the checksums written when it was vendored.
+      - name: Check the vendored pet-core sources
+        run: |
+          cd src/BeyondNations.Core/vendor/pet-core
+          sha256sum -c SHA256SUMS
+          test "$(ls *.cs | wc -l)" = "$(grep -c '\.cs$' SHA256SUMS)"
+
       # The same goes for the native engine (#274): Core hands RenderItem to
       # whoever draws it, and must never reach for Strata or P/Invoke itself.
       - name: Assert no native engine reference in core

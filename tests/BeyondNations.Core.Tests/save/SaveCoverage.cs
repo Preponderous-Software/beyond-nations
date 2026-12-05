@@ -32,6 +32,23 @@ namespace beyondnationstests {
             return new Entry { Saved = fields };
         }
 
+        /** A type from vendored pet-core, which is compiled into Core as internal types. */
+        private static Type petCore(string name) {
+            Type type = typeof(Simulation).Assembly.GetType("PetCore." + name);
+            if (type == null) {
+                throw new InvalidOperationException("pet-core type " + name + " not found in BeyondNations.Core");
+            }
+            return type;
+        }
+
+        private static string[] fieldsOf(Type type) {
+            List<string> names = new List<string>();
+            foreach (FieldInfo field in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)) {
+                names.Add(field.Name);
+            }
+            return names.ToArray();
+        }
+
         public static readonly Dictionary<Type, Entry> Manifest = new Dictionary<Type, Entry> {
             [typeof(Simulation)] = new Entry {
                 Saved = new[] { "gameConfig", "random", "tickCounter", "timeOfDay", "player", "eventRepository", "entityRepository",
@@ -97,6 +114,27 @@ namespace beyondnationstests {
                 Derived = new[] { "buildingEra", "tierCap" },
             },
             [typeof(Chicken)] = saved("random", "speed", "wanderTarget", "wanderTimer", "wanderInterval"),
+            // dogs and cats (docs/PETS.md); pet-core's types are internal to Core, so they are named below
+            [typeof(Animal)] = new Entry {
+                Saved = new[] { "kind", "seed", "speed", "wanderCount", "wanderTarget", "wanderTimer", "pet", "moodDay", "clock", "feedTimes" },
+                // rebuilt on load by replaying the remembered meals
+                Derived = new[] { "bond" },
+                // the follow controller's idle, nap and wander timers start afresh after a load;
+                // the pose is what the last step showed
+                Transient = new[] { "brain", "pose" },
+            },
+            [petCore("PetRecord")] = new Entry {
+                Saved = new[] { "Name", "Kind", "Mode", "Happiness", "HasStay", "Stay", "FedDay", "TreatsDay", "TreatsToday", "PetDay", "PetsToday", "AdoptedDay" },
+                // the id is the entity's, the owner is always the player, and the rest are pet-core
+                // features Beyond Nations does not use yet (homes, locking, trusted players, extras)
+                Derived = new[] { "Id", "Owner", "Home", "Locked", "Trusted", "Extra" },
+            },
+            [petCore("Vec3")] = saved("X", "Y", "Z"),
+            [petCore("Bond")] = new Entry { Derived = new[] { "_r", "_started", "_last", "<Feeds>k__BackingField" } },
+            [petCore("BondRules")] = new Entry { Derived = fieldsOf(petCore("BondRules")) },
+            [petCore("FollowController")] = new Entry { Transient = fieldsOf(petCore("FollowController")) },
+            [petCore("FollowRules")] = new Entry { Transient = fieldsOf(petCore("FollowRules")) },
+            [petCore("PetRandom")] = new Entry { Transient = fieldsOf(petCore("PetRandom")) },
             [typeof(Sapling)] = new Entry { Saved = new[] { "height", "plantedTick", "growTime" }, Derived = new[] { "tickCounter" } },
             [typeof(AppleTree)] = saved("height"),
             [typeof(ItemDrop)] = saved("itemStack"),
