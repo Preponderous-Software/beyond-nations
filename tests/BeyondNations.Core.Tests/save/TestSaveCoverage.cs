@@ -66,7 +66,7 @@ namespace beyondnationstests {
                 if (type == EntityType.NONE) {
                     continue;
                 }
-                Assert.Contains(type.ToString(), new[] { "TREE", "ROCK", "PAWN", "PLAYER", "SETTLEMENT", "SAPLING", "ITEM_DROP", "CHICKEN", "CARAVAN" });
+                Assert.Contains(type.ToString(), new[] { "TREE", "ROCK", "PAWN", "PLAYER", "SETTLEMENT", "SAPLING", "ITEM_DROP", "CHICKEN", "CARAVAN", "ANIMAL" });
             }
         }
     }

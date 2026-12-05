@@ -148,6 +148,8 @@ namespace beyondnations.desktop {
         public bool StageOutpost = false;
         /** As StageOutpost, with the second settlement given to a member and the player outside it (#176). */
         public bool StageHoldings = false;
+        /** Open in the wilds with a dog following, a cat staying and a wild dog ahead (docs/PETS.md, PetsShowcase). */
+        public bool StagePets = false;
 
         /**
         * Replays the feedback effects every couple of seconds -- chips,
@@ -281,7 +283,7 @@ namespace beyondnations.desktop {
         public bool isStaged() {
             return StageSettlement || StageOutpost || StageHoldings || StageFeel || StageDiplomacy || StageEvent
                 || StageSuccession || StageTrade || StageMarket || StageCaravan || StageCamp || StageTrader
-                || StageVictory || StageDefeat;
+                || StageVictory || StageDefeat || StagePets;
         }
 
         /**
@@ -331,6 +333,7 @@ namespace beyondnations.desktop {
                     case "--debug-mode":       options.DebugMode = true; break;
                     case "--stage-settlement": options.StageSettlement = true; break;
                     case "--stage-outpost":    options.StageOutpost = true; break;
+                    case "--stage-pets":       options.StagePets = true; break;
                     case "--stage-holdings":   options.StageHoldings = true; break;
                     case "--stage-diplomacy":  options.StageDiplomacy = true; break;
                     case "--stage-feel":       options.StageFeel = true; break;
@@ -543,6 +546,7 @@ namespace beyondnations.desktop {
                 "  --stage-settlement      open with a lived-in settlement standing ahead of the player",
                 "  --stage-outpost         open leading a Village-era nation with two settlements",
                 "  --stage-holdings        as --stage-outpost, the second settlement held by a member",
+                "  --stage-pets            open in the wilds with a dog following, a cat staying and a wild dog ahead",
                 "  --stage-diplomacy       open leading a nation between a friendly and a hostile neighbour",
                 "  --stage-feel            replay the feedback effects (chips, +5 wood, rising buildings) for screenshots",
                 "  --stage-event           open with a world event waiting on a choice (with --stage-diplomacy, one for your nation)",

@@ -146,6 +146,9 @@ namespace beyondnations.desktop.input {
                 new PlantSaplingCommand(simulation.getEntityRepository(), simulation.getRandom(), simulation.getTickCounter())
                     .execute(player);
             }
+            if (inputService.wasPressedThisFrame(KeyBindings.PetMode)) {
+                PetCommands.cycleNearestMode(player, simulation.getEntityRepository());
+            }
             if (inputService.wasPressedThisFrame(KeyBindings.TeleportToHomeSettlement)) {
                 new TeleportHomeCommand(simulation.getEntityRepository(), simulation.getRandom())
                     .execute(player);

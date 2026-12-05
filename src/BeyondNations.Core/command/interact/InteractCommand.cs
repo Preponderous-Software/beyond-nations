@@ -12,6 +12,8 @@ namespace beyondnations {
         private EntityRepository entityRepository;
         private TickCounter tickCounter;
         private SeasonCalendar seasonCalendar;
+        // the day a companion's mood counts by (docs/PETS.md); without one it is always day 0
+        private TimeOfDay timeOfDay;
 
         public InteractCommand(Environment environment, NationRepository nationRepository, EventProducer eventProducer, EntityRepository entityRepository, RandomSource random)
             : this(environment, nationRepository, eventProducer, entityRepository, random, null) {
@@ -24,7 +26,14 @@ namespace beyondnations {
         /** Every host builds it this way: the simulation's own tick counter and season calendar. */
         public static InteractCommand forSimulation(Simulation simulation) {
             return new InteractCommand(simulation.getEnvironment(), simulation.getNationRepository(), simulation.getEventProducer(),
-                simulation.getEntityRepository(), simulation.getRandom(), simulation.getTickCounter(), simulation.getSeasonCalendar());
+                simulation.getEntityRepository(), simulation.getRandom(), simulation.getTickCounter(), simulation.getSeasonCalendar())
+                .withTimeOfDay(simulation.getTimeOfDay());
+        }
+
+        /** The clock a companion's mood counts days by. */
+        public InteractCommand withTimeOfDay(TimeOfDay timeOfDay) {
+            this.timeOfDay = timeOfDay;
+            return this;
         }
 
         /**
@@ -64,6 +73,7 @@ namespace beyondnations {
             Pawn pawn = environment.getNearestVisiblePawn(player.getPosition());
             Settlement settlement = (Settlement) environment.getNearestEntityOfType(player.getPosition(), EntityType.SETTLEMENT);
             Chicken chicken = (Chicken) environment.getNearestEntityOfType(player.getPosition(), EntityType.CHICKEN);
+            Animal animal = (Animal) environment.getNearestEntityOfType(player.getPosition(), EntityType.ANIMAL);
 
             // The well comes before a pawn: residents mill 3 to 16 units from
             // it, so if a nearer pawn won, E by the well would rarely enter.
@@ -79,12 +89,16 @@ namespace beyondnations {
             // win over everything in reach, so a player chopping a tree with
             // a settler strolling past talked to the settler press after press
             // ("Yes, leader? I hardly know you...") and never got the wood.
-            Entity target = chooseTarget(player, new Entity[] { pawn, tree, rock, chicken });
+            Entity target = chooseTarget(player, new Entity[] { pawn, animal, tree, rock, chicken });
             if (target == null) {
                 player.getStatus().update("No entities within range to interact with.");
             }
             else if (target == pawn) {
                 new TalkToPawnCommand(nationRepository, eventProducer, tickCounter).execute(player, pawn);
+            }
+            else if (target == animal) {
+                // a dog or a cat: befriend a wild one with meat, feed or pat a companion
+                PetCommands.interact(player, animal, entityRepository, timeOfDay == null ? 0 : timeOfDay.getDay());
             }
             else if (target == tree) {
                 tree.markForDeletion();
@@ -123,7 +137,7 @@ namespace beyondnations {
 
         /**
         * Whether a press of Interact out in the world would act on something:
-        * a drop, settlement, pawn, tree, rock or chicken within the same reach
+        * a drop, settlement, pawn, dog or cat, tree, rock or chicken within the same reach
         * execute() uses. Inside a settlement it is false, since there the
         * press means "leave", which the command bar offers by name. Touch
         * screens use this so a tap on the world interacts only when there is
@@ -146,6 +160,7 @@ namespace beyondnations {
                 environment.getNearestTree(position),
                 environment.getNearestRock(position),
                 environment.getNearestEntityOfType(position, EntityType.CHICKEN),
+                environment.getNearestEntityOfType(position, EntityType.ANIMAL),
             };
             foreach (Entity entity in nearest) {
                 if (entity != null && Vector3.Distance(position, entity.getPosition()) < Reach) {
@@ -166,12 +181,12 @@ namespace beyondnations {
         public static readonly float FacingCone = System.MathF.Cos(60f * System.MathF.PI / 180f);
 
         /**
-        * Which of a pawn, tree, rock and chicken within reach a press acts on
+        * Which of a pawn, dog or cat, tree, rock and chicken within reach a press acts on
         * (each the nearest of its kind). Of those in front of the player, the
         * one nearest the middle of their view wins, so the tree they walked
         * up to beats a settler passing at their shoulder, and a settler they
         * turn to face beats the tree beside them. With nothing in front, the
-        * old order stands -- pawn, tree, rock, chicken -- so a press still
+        * old order stands -- pawn, dog or cat, tree, rock, chicken -- so a press still
         * reaches whatever is in reach. A tap on the world (touch screens)
         * presses E, so it picks the same way. Null when nothing is in reach.
         */

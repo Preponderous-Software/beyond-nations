@@ -115,6 +115,7 @@ namespace beyondnations.desktop.ui {
 
             addBanditCommands(simulation, commands);
             addPawnCommands(simulation, commands);
+            addCompanionCommand(simulation, commands);
             addDiplomacyCommands(simulation, commands);
             CaravanCommands.addCommands(simulation, commands);
             addCraftingCommands(simulation, commands);
@@ -403,6 +404,36 @@ namespace beyondnations.desktop.ui {
             string name = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(ItemNames.getSingularName(food));
             return "Eat " + name + " (+" + FoodItems.getEnergyRestored(food) + ")";
         }
+
+        /**
+        * The nearest companion (a befriended dog or cat, docs/PETS.md) within
+        * call, by name, and what a press tells it next: follow, stay or
+        * wander (Q on a keyboard). Only there while one is near, as a pawn's
+        * buttons are, so a touch player can give the same orders.
+        */
+        private static void addCompanionCommand(Simulation simulation, List<WorldCommand> commands) {
+            Player player = simulation.getPlayer();
+            if (player.isCurrentlyInSettlement()) {
+                return;
+            }
+            Animal companion = PetCommands.nearestCompanion(player, simulation.getEntityRepository(), PetCommands.ModeReach);
+            if (companion == null) {
+                return;
+            }
+            commands.Add(new WorldCommand(companionLabel(companion), CommandGroup.People, () =>
+                PetCommands.cycleNearestMode(player, simulation.getEntityRepository()))
+                .setWidthLabel(CompanionLabelSlot));
+        }
+
+        /** "Bram: Stay" while Bram follows; "Bram: Wander" while it stays; "Bram: Follow" while it wanders. */
+        public static string companionLabel(Animal companion) {
+            string mode = PetCommands.getModeName(companion);
+            string next = mode == "follow" ? "Stay" : mode == "stay" ? "Wander" : "Follow";
+            return companion.getName() + ": " + next;
+        }
+
+        /** The longest companion button, which every companion button is measured with. */
+        public const string CompanionLabelSlot = "Marigold: Wander";
 
         /**
         * Eat, by choice (#357): the player eats on their own only what fits

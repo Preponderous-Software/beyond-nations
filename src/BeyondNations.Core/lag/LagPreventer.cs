@@ -47,7 +47,9 @@ namespace beyondnations {
                 int numEntitiesToDelete = numEntities - maxNumEntities;
                 for (int i = 0; i < numEntitiesToDelete; i++) {
                     Entity entityToDelete = entityRepository.getRandomEntity();
-                    if (entityTypesToNotDelete.Contains(entityToDelete.getType())) {
+                    // a wild dog or cat may go, as a chicken may; the player's companion never does
+                    bool companion = entityToDelete is Animal animal && animal.isCompanion();
+                    if (companion || entityTypesToNotDelete.Contains(entityToDelete.getType())) {
                         Log.debug("Skipping deletion of entity type: " + entityToDelete.getType());
                         continue;
                     }

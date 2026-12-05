@@ -11,5 +11,6 @@ namespace beyondnations {
         ITEM_DROP,
         CHICKEN,
         CARAVAN,
+        ANIMAL,
     }
 }
