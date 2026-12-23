@@ -34,6 +34,10 @@ namespace beyondnations.web {
         [JSImport("page.promptText", WebPage.Module)]
         internal static partial string promptTextNative(string message, string current);
 
+        /** Tells the page how far this sitting got (arcade:reached); never throws into the game. */
+        [JSImport("page.reached", WebPage.Module)]
+        internal static partial void reached(string milestone);
+
         public string getShareLinkLabel() {
             return canShare() ? "Share link" : "Copy link";
         }

@@ -51,6 +51,7 @@ namespace beyondnations.web {
         private readonly RenderCuller culler = new RenderCuller();
         private readonly WorldSnapshot snapshot = new WorldSnapshot();
         private Simulation simulation;
+        private readonly ArcadeMilestones milestones = new ArcadeMilestones(WebSharePlatform.reached);
         // sound, effects and the first-five-minutes tips (ui/feel); presentation only
         private FeelDirector feel;
         // saves go to localStorage (docs/SAVES.md); see LocalStorageSaveStorage
@@ -195,6 +196,7 @@ namespace beyondnations.web {
             }
             culler.setEnabled(!options.NoCulling);
             saves.beginNewWorld(simulation);
+            milestones.watch(simulation);
             feel.beginWorld(simulation, true);
             // only a new, unstaged game unlocks the HUD as it goes
             ui.beginWorld(simulation, true, options.startsAllUnlocked());
@@ -209,6 +211,7 @@ namespace beyondnations.web {
                 return;
             }
             simulation = loaded;
+            milestones.watch(simulation);
             share.beginWorld(simulation);
             accumulator = 0;
             advanceTicksLeft = 0;
@@ -354,6 +357,7 @@ namespace beyondnations.web {
                     break;
                 }
             }
+            milestones.watch(simulation);
             // a victory or a defeat stops the world for the end-of-run screen
             if (simulation.getEraTracker().shouldShowOutcome()) {
                 screens.runEnded();
@@ -380,6 +384,8 @@ namespace beyondnations.web {
                 simulation.fixedUpdateWithPlayerAway(step);
                 advanceTicksLeft--;
             } while (advanceTicksLeft > 0 && Stopwatch.GetTimestamp() - started < budget);
+            // the player sat these ticks out, so nothing done in them is announced
+            milestones.takeAsRead(simulation);
             accumulator = 0;
             if (advanceTicksLeft == 0) {
                 // the player comes in fed and young, not having lived the skipped ticks (#490)

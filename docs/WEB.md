@@ -279,6 +279,15 @@ hidden. Private windows and browsers with site data turned off may not keep
 them; a save that cannot be written says so on the pause screen. See
 [SAVES.md](./SAVES.md).
 
+## Play milestones
+
+On arcade, the page announces how far a sitting got, as an `arcade:reached`
+event that arcade counts without saying who: `gathered-wood`,
+`joined-nation`, `founded-settlement`, `built-stall`, `village-era` and
+`won-game` (`game/ArcadeMilestones.cs`). What a loaded save had already done
+is not announced again. It only reads the simulation.
+The smoke test checks that `gathered-wood` reaches the page from a staged world.
+
 ## Usage reporting: off
 
 The browser build sends **no usage report**. The desktop build's one `startup`

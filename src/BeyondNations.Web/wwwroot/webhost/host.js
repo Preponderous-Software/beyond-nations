@@ -117,6 +117,10 @@ export async function startWebHost({ canvas, ui = {}, assembly, exportsName, fra
       storageRemove(key) {
         try { localStorage.removeItem(key); } catch (_) { /* nothing to do */ }
       },
+      // Play milestones: arcade counts them without saying who; nothing else listens.
+      reached(id) {
+        try { window.dispatchEvent(new CustomEvent("arcade:reached", { detail: id })); } catch (_) { /* a lost count is acceptable */ }
+      },
       // Sharing (docs/SHARING.md). The system share sheet on a touch device
       // that has one; the clipboard everywhere else.
       canShare() { return canShareLink(); },
