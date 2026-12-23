@@ -489,6 +489,18 @@ try {
     const linked = await waitFor((s) => s.screen === "WORLD" && s.world && s.instancesDrawn > 0, "the world from a ?seed= link");
     if (linked.seed !== 1450162717) throw new Error("?seed=Ironvale built seed " + linked.seed + ", not 1450162717");
     result.seedLink = { seed: linked.seed };
+
+    // Play milestones (docs/WEB.md): a staged trade hands the player the
+    // wood the first objective asks for, so the first ticks complete it and
+    // the page must hear gathered-wood.
+    await page.addInitScript(() => {
+      window.__reached = [];
+      window.addEventListener("arcade:reached", (event) => window.__reached.push(event.detail));
+    });
+    await page.goto(new URL("?start-screen=world&no-saves&stage-trade", url).href, { waitUntil: "load" });
+    await waitFor((s) => s.screen === "WORLD" && s.world && s.instancesDrawn > 0, "the staged world");
+    await page.waitForFunction(() => window.__reached.includes("gathered-wood"), null, { timeout: 60000 });
+    result.milestones = await page.evaluate(() => window.__reached);
   }
 
   const sample = await page.evaluate(() => window.beyondNations.sampleNextFrame());
